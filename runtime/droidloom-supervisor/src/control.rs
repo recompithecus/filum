@@ -400,6 +400,9 @@ pub struct ApplicationDetails {
     pub version: String,
     /// Part of the system image: it can be stopped and cleared, not removed.
     pub system: bool,
+    /// Android's installer of record, absent for system apps and sideloads.
+    #[serde(default)]
+    pub installer: Option<String>,
     /// First install, in milliseconds since the epoch.
     pub installed_ms: i64,
     /// Last update, in milliseconds since the epoch.

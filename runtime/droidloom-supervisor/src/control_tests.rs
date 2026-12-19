@@ -467,3 +467,40 @@ fn local_daemon_status_and_stopped_teardown_are_idempotent() {
     let missing = directory.path().join("none.apk");
     assert!(!found_stopped(&install_apk(&socket, &missing, 0)));
 }
+
+fn package_details() -> serde_json::Value {
+    serde_json::json!({
+        "name": "Example", "package": "org.example", "version": "1.0", "system": false,
+        "installed_ms": 1, "updated_ms": 2, "app_bytes": 3, "data_bytes": 4, "cache_bytes": 5,
+        "background": true, "background_fixed": false
+    })
+}
+
+#[test]
+fn application_details_relay_the_recorded_installer_or_explicit_null() {
+    for installer in [None, Some("com.android.vending"), Some("com.aurora.store")] {
+        let mut details = package_details();
+        details["installer"] = serde_json::json!(installer);
+        let mut response = ControlResponse::new(Some(42), "read org.example");
+        response.application = Some(serde_json::from_value(details.clone()).unwrap());
+        let reply = serde_json::to_value(&response).unwrap();
+        assert_eq!(reply["application"], details);
+        let received: ControlResponse = serde_json::from_value(reply).unwrap();
+        assert_eq!(
+            received.application.unwrap().installer.as_deref(),
+            installer
+        );
+    }
+}
+
+#[test]
+fn application_details_accept_older_frameworks_but_not_unexpected_fields_or_types() {
+    let mut details = package_details();
+    let legacy: ApplicationDetails = serde_json::from_value(details.clone()).unwrap();
+    assert_eq!(legacy.installer, None);
+    details["installing_package"] = serde_json::json!("org.example.store");
+    assert!(serde_json::from_value::<ApplicationDetails>(details).is_err());
+    let mut invalid = package_details();
+    invalid["installer"] = serde_json::json!(42);
+    assert!(serde_json::from_value::<ApplicationDetails>(invalid).is_err());
+}

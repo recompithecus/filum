@@ -491,6 +491,13 @@ endpoint: a package's version, install dates and storage, and stop, uninstall
 (not for system packages), clear cache, clear data, or opening Android's App
 info for it in a window.
 
+`application_details` includes `application.installer`, the package name Android
+records as the installer (for example, `com.android.vending`). It is `null`
+for system apps, shell and package-installer sideloads, or when the installer
+is unknown. It does not prove that a package is a store. The daemon accepts
+older framework replies without this field. Upgrade the daemon with or before
+the image: older strict readers reject the additional field.
+
 Boot waiting is bounded at 120 seconds, with short timeouts on readiness probes.
 Native framework replies have a 120-second deadline. Package-manager commands
 use 110 seconds. Timed-out subprocess groups receive
