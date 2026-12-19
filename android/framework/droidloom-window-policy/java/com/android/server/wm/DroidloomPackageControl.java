@@ -53,7 +53,17 @@ final class DroidloomPackageControl {
         details.put("name", application.loadLabel(packages).toString());
         details.put("package", name);
         details.put("version", info.versionName == null ? "" : info.versionName);
-        details.put("system", isSystem(application));
+        boolean system = isSystem(application);
+        details.put("system", system);
+        String installer = null;
+        try {
+            installer = packages.getInstallSourceInfo(name).getInstallingPackageName();
+        } catch (PackageManager.NameNotFoundException | SecurityException ignored) {
+            // A package change or a visibility restriction need not hide the other details.
+        }
+        installer = DroidloomInstaller.packageName(system, installer);
+        // A Java null would remove the key, indistinguishable from an older framework.
+        details.put("installer", installer == null ? JSONObject.NULL : installer);
         details.put("installed_ms", info.firstInstallTime);
         details.put("updated_ms", info.lastUpdateTime);
         details.put("app_bytes", stats.getAppBytes());

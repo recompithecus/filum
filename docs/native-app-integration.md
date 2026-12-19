@@ -331,7 +331,7 @@ The following runtime targets; items 1, 2 and 4 are implemented:
    explains buffer ownership and callback timing; moving queue work needs actual
    graph-latency measurements.
 4. **Remove the lifecycle daemon's idle health timer — implemented.** The
-   [management loop](../runtime/droidloom-supervisor/src/control.rs) waits on its
+   [management loop](../runtime/droidloom-supervisor/src/control_daemon.rs) waits on its
    listener, an exact-child pidfd and a sticky shutdown eventfd. It has no idle
    timeout; explicit startup/readiness operations retain their deadlines. Tests
    cover shutdown requested before waiting, child exit and replacement. The
